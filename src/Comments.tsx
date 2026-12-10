@@ -604,14 +604,21 @@ function CommentCard({
       </div>
       <div className="comment-labels">
         <button className="timestamp" onClick={() => onShowComment(c)}>
-          {timecode(c.time)}
-          {c.endTime !== null ? ` – ${timecode(c.endTime)}` : ''}
+          {timecode(c.time, Boolean(c.passage))}
+          {c.endTime !== null ? ` – ${timecode(c.endTime, Boolean(c.passage))}` : ''}
         </button>
         <span className={`kind-tag ${c.kind}`}>
-          {c.kind === 'keep' ? 'Keep this' : c.kind === 'change' ? 'Change' : 'Note'}
+          {c.passage?.cut
+            ? 'Marked for cut'
+            : c.kind === 'keep'
+              ? 'Keep this'
+              : c.kind === 'change'
+                ? 'Change'
+                : 'Note'}
         </span>
         {Boolean(c.drawings?.length) && <span className="drawing-tag">Drawing</span>}
       </div>
+      {c.passage && <blockquote className="passage-quote">{c.passage.text}</blockquote>}
       {edit === null ? (
         <p className="comment-body">{c.body}</p>
       ) : (

@@ -126,6 +126,7 @@ function commentAttachments(
 const decodeComment = (comment) =>
   comment && {
     ...comment,
+    passage: comment.passage ? JSON.parse(comment.passage) : null,
     resolved: Boolean(comment.resolved),
     drawings: JSON.parse(comment.drawings),
     references: JSON.parse(comment.references),
@@ -140,6 +141,7 @@ export function createStore(directory) {
     CREATE TABLE IF NOT EXISTS projects (id TEXT PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', createdAt TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS assets (id TEXT PRIMARY KEY, projectId TEXT NOT NULL REFERENCES projects(id), title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', path TEXT NOT NULL, duration REAL NOT NULL, width INTEGER, height INTEGER, fps REAL, status TEXT NOT NULL DEFAULT 'review', createdAt TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS comments (id TEXT PRIMARY KEY, assetId TEXT NOT NULL REFERENCES assets(id), parentId TEXT REFERENCES comments(id) ON DELETE CASCADE, author TEXT NOT NULL, body TEXT NOT NULL, time REAL NOT NULL, endTime REAL, kind TEXT NOT NULL DEFAULT 'note', resolved INTEGER NOT NULL DEFAULT 0, createdAt TEXT NOT NULL, updatedAt TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS transcripts (assetId TEXT PRIMARY KEY REFERENCES assets(id) ON DELETE CASCADE, words TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS comments_asset ON comments(assetId, time);`);
   const columns = new Set(
     db
@@ -174,6 +176,7 @@ export function createStore(directory) {
       .map((column) => column.name),
   );
   let migratedComments = false;
+  if (!commentColumns.has('passage')) db.exec('ALTER TABLE comments ADD COLUMN passage TEXT');
   for (const name of ['drawings', 'references', 'images']) {
     if (!commentColumns.has(name)) {
       db.exec(`ALTER TABLE comments ADD COLUMN "${name}" TEXT NOT NULL DEFAULT '[]'`);
@@ -226,6 +229,16 @@ export function createStore(directory) {
     dir,
     library,
     comments,
+    transcript: (id) => {
+      const row = get('SELECT words FROM transcripts WHERE assetId=?', id);
+      return row ? JSON.parse(row.words) : null;
+    },
+    saveTranscript: (id, words) =>
+      db
+        .prepare(
+          'INSERT INTO transcripts (assetId,words) VALUES (?,?) ON CONFLICT(assetId) DO NOTHING',
+        )
+        .run(id, JSON.stringify(words)),
     snapshot,
     project: (id) => get('SELECT * FROM projects WHERE id=?', id),
     asset: (id) => get('SELECT * FROM assets WHERE id=?', id),
@@ -336,7 +349,7 @@ export function createStore(directory) {
         const id = randomUUID(),
           now = new Date().toISOString();
         db.prepare(
-          'INSERT INTO comments (id,assetId,parentId,author,body,time,endTime,kind,resolved,createdAt,updatedAt,drawings,"references",images) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+          'INSERT INTO comments (id,assetId,parentId,author,body,time,endTime,kind,resolved,createdAt,updatedAt,drawings,"references",images,passage) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
         ).run(
           id,
           c.assetId,
@@ -352,6 +365,7 @@ export function createStore(directory) {
           JSON.stringify(attachments.drawings),
           JSON.stringify(attachments.references),
           JSON.stringify(attachments.images),
+          c.passage ? JSON.stringify(c.passage) : null,
         );
         return comment(id);
       });
@@ -458,6 +472,9 @@ export function feedbackMarkdown(store, projectId) {
         lines.push(
           `- [${c.resolved ? 'x' : ' '}] **${timecode(c.time)}${c.endTime == null ? '' : `–${timecode(c.endTime)}`} · ${c.kind} · ${c.author}**`,
           `  ${c.body.replaceAll('\n', '\n  ')}`,
+          ...(c.passage
+            ? [`  ${c.passage.cut ? 'Marked for cut' : 'Transcript'} — “${c.passage.text}”`]
+            : []),
           ...(a.sourceIn == null
             ? []
             : [

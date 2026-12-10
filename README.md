@@ -29,6 +29,12 @@ For development, `npm run dev` serves the API and Vite together on port 4317. Re
 - **Export feedback** downloads Markdown with cut names, original video paths, timecodes, replies, and resolution states.
 - The profile control changes the name on future comments. Enter posts a comment; Shift + Enter adds a new line. Cmd/Ctrl + Enter also posts. Unposted drafts survive switching cuts in this browser.
 
+## Review the transcript
+
+Expand **Transcript** below the player. **Generate transcript** runs faster-whisper locally against the reviewed video. It uses uv, Python 3.12 and FFmpeg. The first run downloads the speech model. Completed word timings stay with that version in the studio database.
+
+The transcript follows the playhead during playback and scrubbing. Click a word to seek. Drag over a passage, Shift-click the last word, or use **Choose end word**. Use **Save comment** to attach a note or **Mark for cut** to queue a removal with an optional note. Each appears in Review notes with the quote and exact range. **Export Premiere timeline** downloads an XML sequence with the open cut marks removed. Overlapping ranges are combined and cut boundaries are rounded to video frames. Import the XML in Premiere with the reviewed media available at its linked path.
+
 ## Add another project or edit
 
 Use **New project** and **Add video**. Choose a file to copy it into the studio, or use **Link local file** to reference an existing file without duplication. Adding a cut leaves all older cuts and comments intact. An H.264 MP4 is the safest browser preview; this app does not transcode or destructively edit camera originals.

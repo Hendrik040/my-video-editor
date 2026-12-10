@@ -79,6 +79,23 @@ for (const title of ['Recommended — Take 03', 'Alternative — Take 17']) {
     dir,
   );
 }
+const transcriptProject = s.addProject({ name: 'Transcript fixture' });
+s.db
+  .prepare('UPDATE projects SET createdAt=? WHERE id=?')
+  .run('2000-01-01T00:00:00Z', transcriptProject.id);
+const transcriptCut = s.addAsset({
+  ...m,
+  projectId: transcriptProject.id,
+  title: 'Word-timed review',
+});
+s.saveTranscript(transcriptCut.id, [
+  { text: 'First', start: 0.25, end: 0.65 },
+  { text: 'draft.', start: 0.65, end: 1 },
+  { text: 'Trim', start: 1.25, end: 1.6 },
+  { text: 'this', start: 1.6, end: 1.85 },
+  { text: 'aside.', start: 1.85, end: 2.5 },
+  { text: 'Continue.', start: 3, end: 3.8 },
+]);
 s.close();
 process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
 await import('../../server/index.mjs');

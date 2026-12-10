@@ -119,6 +119,7 @@ export function Player({
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (target.closest('input,textarea,select,[contenteditable],dialog')) return;
       if (e.code === 'Space') {
         if (target.closest('button')) return;
