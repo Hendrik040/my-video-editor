@@ -6,6 +6,8 @@ import { unlink } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { inspectMedia, thumbnail, imageSize } from './media.mjs';
 import { feedbackMarkdown } from './store.mjs';
+import { transcriptService } from './transcripts.mjs';
+import { cutTimeline } from './cut-timeline.mjs';
 const imageExtensions = {
   'image/png': '.png',
   'image/jpeg': '.jpg',
@@ -31,7 +33,8 @@ function required(value, label, max = 5000) {
 const fail = (message, status = 400) => {
   throw Object.assign(new Error(message), { status });
 };
-export function createApp(store) {
+export function createApp(store, { transcribe } = {}) {
+  const transcripts = transcriptService(store, transcribe);
   const app = express();
   app.disable('x-powered-by');
   app.use((req, res, next) => {
@@ -64,6 +67,53 @@ export function createApp(store) {
     ),
   );
   const assetFor = (id) => store.asset(id) || fail('Video not found.', 404);
+  app.get('/api/assets/:id/transcript', (req, res) => {
+    const asset = assetFor(req.params.id);
+    res.set('Cache-Control', 'no-store').json(transcripts.status(asset.id));
+  });
+  app.get('/api/assets/:id/cut-timeline', async (req, res) => {
+    const asset = assetFor(req.params.id);
+    const xml = await cutTimeline(asset, store.comments(asset.id));
+    res
+      .attachment(asset.title.replace(/[^a-z0-9_-]/gi, '-') + '-transcript-cut.xml')
+      .type('application/xml')
+      .send(xml);
+  });
+  app.post('/api/assets/:id/transcript', (req, res) => {
+    const result = transcripts.start(assetFor(req.params.id));
+    res.status(result.status === 'working' ? 202 : 200).json(result);
+  });
+  app.post('/api/assets/:id/passages', (req, res) => {
+    const asset = assetFor(req.params.id);
+    const { first, last, cut } = req.body;
+    const words = store.transcript(asset.id);
+    if (
+      !words ||
+      !Number.isInteger(first) ||
+      !Number.isInteger(last) ||
+      first < 0 ||
+      first > last ||
+      last >= words.length ||
+      typeof cut !== 'boolean'
+    )
+      fail('Select a passage in this transcript.');
+    const excerpt = words.slice(first, last + 1);
+    res.status(201).json(
+      store.addComment({
+        assetId: asset.id,
+        author: required(req.body.author, 'Your name', 80),
+        body:
+          cut &&
+          (req.body.body == null || (typeof req.body.body === 'string' && !req.body.body.trim()))
+            ? 'Cut this passage.'
+            : required(req.body.body, 'Comment'),
+        kind: cut ? 'change' : 'note',
+        time: excerpt[0].start,
+        endTime: excerpt.reduce((end, word) => Math.max(end, word.end), 0),
+        passage: { first, last, text: excerpt.map((word) => word.text).join(' '), cut },
+      }),
+    );
+  });
   app.get('/api/assets/:id/comments', (req, res) => {
     assetFor(req.params.id);
     res.json(store.comments(req.params.id));

@@ -1,6 +1,6 @@
 #!/bin/zsh
 set -e
-export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
 cd "$(dirname "$0")"
 if ! command -v node >/dev/null; then
   echo "Install Node.js 22.13 or newer, then open this launcher again."

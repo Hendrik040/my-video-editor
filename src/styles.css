@@ -2121,3 +2121,162 @@ textarea {
 .comment-image:hover {
   border-color: var(--accent);
 }
+
+.transcript {
+  margin: 12px 0 20px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #252930;
+}
+.transcript-toggle {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 14px 16px;
+  text-align: left;
+  color: #eef1f8;
+  background: #292d34;
+}
+.transcript-toggle strong {
+  font-size: 15px;
+}
+.transcript-clock,
+.transcript-row.current time {
+  color: #b4ceff;
+  font-variant-numeric: tabular-nums;
+}
+.transcript-row.current time {
+  box-shadow: inset 2px 0 #9ebcfa;
+  padding-inline-start: 6px;
+}
+.transcript-toggle small,
+.transcript-tools,
+.transcript-empty {
+  color: #bcc3cf;
+}
+.transcript-toggle svg:last-child {
+  margin-left: auto;
+  transition: transform 0.16s;
+}
+.transcript-toggle .expanded {
+  transform: rotate(180deg);
+}
+.transcript-tools,
+.transcript-empty,
+.passage-editor {
+  padding: 12px 16px;
+}
+.transcript-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.transcript-tools .button {
+  font-size: 12px;
+  padding: 5px 9px;
+}
+.transcript-scroll {
+  max-height: min(38vh, 360px);
+  overflow: auto;
+  border-block: 1px solid var(--line);
+  padding: 4px 16px 6px;
+  scrollbar-color: #626e82 transparent;
+  background: #21242a;
+}
+.transcript-row {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 0;
+  line-height: 1.75;
+  font-size: 15px;
+  color: #dce1e9;
+}
+.transcript-row time,
+.passage-meta time {
+  color: #a9b4c7;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  user-select: none;
+}
+.spoken-word {
+  cursor: text;
+  border-radius: 3px;
+  touch-action: manipulation;
+}
+.spoken-word:hover,
+.spoken-word:focus-visible {
+  color: #fff;
+  background: #3b4557;
+  outline: 1px solid #738ebc;
+}
+.spoken-word.speaking {
+  background: #424e64;
+  color: #fff;
+}
+.spoken-word.selected,
+.spoken-word::selection {
+  background: #5673a7;
+  color: white;
+}
+.spoken-word.note-mark {
+  text-decoration: underline #98b8ef;
+  text-underline-offset: 4px;
+}
+.spoken-word.cut-mark {
+  color: #ffb59b;
+  text-decoration: line-through;
+}
+.passage-meta,
+.passage-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.passage-meta .icon-button {
+  margin-left: auto;
+}
+.passage-editor textarea {
+  display: block;
+  width: 100%;
+  margin: 6px 0 10px;
+  padding: 8px 10px;
+  border: 1px solid #566173;
+  border-radius: 6px;
+  color: #f2f4fa;
+  background: #1b1f25;
+}
+.passage-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.passage-quote {
+  margin: 6px 0 10px;
+  border-left: 2px solid #819cdc;
+  padding-left: 9px;
+  color: inherit;
+  opacity: 0.85;
+  max-height: 7.5em;
+  overflow: auto;
+}
+.transcript-status {
+  padding: 10px 16px;
+  color: #c6dbff;
+}
+.transcript-empty button {
+  margin-top: 8px;
+}
+.passage-meta {
+  flex-wrap: wrap;
+}
+.passage-meta .button {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.passage-meta .button[aria-pressed='true'] {
+  border-color: var(--accent);
+}

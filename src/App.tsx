@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Player } from './Player';
 import { Comments } from './Comments';
+import { Transcript } from './Transcript';
 import {
   api,
   savedName,
@@ -372,6 +373,15 @@ export default function App() {
                   <span className="small-divider" />C to comment
                 </span>
               </div>
+              <Transcript
+                key={'transcript-' + asset.id}
+                asset={asset}
+                author={author}
+                time={time}
+                comments={comments}
+                onSeek={seek}
+                onRefresh={refresh}
+              />
               {asset.sourcePath && project && (
                 <div className="recording-navigation">
                   <button

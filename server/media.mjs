@@ -8,13 +8,8 @@ export async function inspectMedia(path) {
   const s = await stat(resolved);
   if (!s.isFile() || !['.mp4', '.m4v', '.mov', '.webm'].includes(extname(resolved).toLowerCase()))
     throw new Error('Choose an MP4, MOV, M4V or WebM video.');
-  const { stdout } = await exec(
-    'ffprobe',
-    ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', resolved],
-    { timeout: 30000, maxBuffer: 1024 * 1024 },
-  );
-  const metadata = JSON.parse(stdout),
-    v = metadata.streams.find((s) => s.codec_type === 'video');
+  const metadata = await probeMedia(resolved);
+  const v = metadata.streams.find((s) => s.codec_type === 'video');
   const duration = Number(metadata.format.duration),
     [num, den] = (v?.avg_frame_rate || '0/1').split('/').map(Number);
   if (!v || !Number.isFinite(duration) || duration <= 0)
@@ -31,6 +26,14 @@ export async function inspectMedia(path) {
     height: v.height,
     fps: den ? num / den : 30,
   };
+}
+export async function probeMedia(path) {
+  const { stdout } = await exec(
+    'ffprobe',
+    ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', path],
+    { timeout: 30000, maxBuffer: 1024 * 1024 },
+  );
+  return JSON.parse(stdout);
 }
 export async function imageSize(path) {
   try {

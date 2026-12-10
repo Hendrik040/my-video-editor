@@ -1,4 +1,6 @@
 export type Kind = 'note' | 'keep' | 'change';
+export type TimedWord = { text: string; start: number; end: number };
+export type Passage = { first: number; last: number; text: string; cut: boolean };
 export type Asset = {
   id: string;
   projectId: string;
@@ -44,6 +46,7 @@ export type Comment = {
   drawings: Drawing[];
   references: Reference[];
   images: ImageAttachment[];
+  passage?: Passage | null;
 };
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const response = await fetch('/api' + path, {
